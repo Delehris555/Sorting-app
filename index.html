@@ -47,12 +47,18 @@
     padding: 16px;
     box-sizing: border-box;
     display: grid;
-    grid-template-rows: 20% minmax(0, 1fr) 30% 17%;
+    /* three columns: the game sits in the middle (centred on the screen); achievements and jukebox to its right */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto clamp(200px, 30vh, 340px) auto auto;
     gap: 12px;
   }
+  #topBand, #statusPanel, #headline, #hint, #jukePanel, #progressZone { grid-column: 1 / 4; }
+  #surface { overflow-y: auto; }   /* small windows scroll instead of squashing things */
+  #headline { grid-row: 3; justify-self: center; width: min(100%, 400px); }
+  #headline svg { display: block; width: 100%; height: auto; overflow: visible; }
 
   /* Load button (top fifth) */
-  #topBand { display: flex; justify-content: center; min-height: 0; }
+  #topBand { display: flex; justify-content: center; height: 52px; }
   #loadBtn {
     position: relative; overflow: hidden;
     height: 100%; width: 10%; min-width: 130px;
@@ -76,7 +82,7 @@
   /* Status panel */
   #statusPanel {
     border: 1px solid var(--line); border-radius: 14px;
-    padding: 12px 18px; overflow: auto; min-height: 0;
+    padding: 12px 18px; overflow: auto; min-height: 70px; max-height: 130px;
   }
   #statusTitle { margin: 0 0 6px; font-size: 1.15rem; }
   #statusBody p { margin: 4px 0; color: var(--muted); font-size: .95rem; line-height: 1.4; }
@@ -84,7 +90,18 @@
   #statusPanel.error #statusTitle { color: var(--bad); }
 
   /* Game */
-  #gameWrap { position: relative; border-radius: 14px; overflow: hidden; background: var(--game); min-height: 0; }
+  #gameWrap {
+    position: relative; border-radius: 14px; overflow: hidden; background: var(--game); min-height: 0;
+    grid-column: 2; grid-row: 5; height: 100%; aspect-ratio: 2.08 / 1;
+  }
+  /* left and right of the game: top 10 and achievements (as tall as the game, about half the width they had) */
+  #scorePanel { grid-column: 1; grid-row: 5; justify-self: end; width: min(100%, 170px); min-height: 0; }
+  #achPanel { grid-column: 3; grid-row: 5; justify-self: start; width: min(100%, 170px); min-height: 0; }
+  /* the instructions sit above the game */
+  #hint { grid-row: 4; text-align: center; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+  #hint b { color: var(--ink); font-weight: 600; }
+  /* the jukebox sits below all three, centred */
+  #jukePanel { grid-row: 6; justify-self: center; width: min(100%, 900px); aspect-ratio: 800 / 243; }
   #gameCanvas { display: block; width: 100%; height: 100%; }
   #gameFallback {
     position: absolute; inset: 0; display: none;
@@ -93,7 +110,7 @@
   }
 
   /* Progress (lower fifth) */
-  #progressZone { display: grid; grid-template-rows: 42% minmax(0, 1fr); gap: 8px; min-height: 0; }
+  #progressZone { grid-row: 7; position: sticky; bottom: -16px; z-index: 5; background: var(--surface); padding: 6px 0 4px; box-sizing: border-box; min-width: 0; height: 84px; display: grid; grid-template-rows: 42% minmax(0, 1fr); gap: 8px; min-height: 0; }
   #track { position: relative; border-radius: 999px; background: var(--line); overflow: hidden; }
   #fill {
     position: absolute; inset: 0;
@@ -116,7 +133,7 @@
 <body>
   <main id="surface">
     <section id="topBand">
-      <button id="loadBtn" type="button">Load images</button>
+      <button id="loadBtn" type="button">Load media</button>
     </section>
 
     <section id="statusPanel" aria-live="polite">
@@ -124,10 +141,16 @@
       <div id="statusBody"></div>
     </section>
 
-    <section id="gameWrap" aria-label="Santa's Helper mini-game">
+    <div id="headline"></div>
+    <p id="hint"><b>&uarr;</b> jump (again: double jump) &middot; <b>&darr;</b> duck / fall faster &middot; <b>&larr;</b> slower &middot; <b>&rarr;</b> faster &middot; <b>Space</b> / click: pause &middot; <b>M</b>: sound &middot; hold <b>S</b> 5 s: story &middot; hold <b>H</b> 5 s: hardcore &middot; <b>L</b>: standard</p>
+    <div id="gameWrap" aria-label="Silent Night mini-game">
       <canvas id="gameCanvas"></canvas>
       <div id="gameFallback">Mini-game unavailable. Sorting still works.</div>
-    </section>
+    </div>
+    <div id="scorePanel"></div>
+    <div id="achPanel"></div>
+
+    <div id="jukePanel"></div>
 
     <section id="progressZone">
       <div id="track"><div id="fill"></div></div>
@@ -138,6 +161,14 @@
   <!-- Each script is independent: a failure in one cannot stop the others. -->
   <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
   <script src="sorter.js"></script>
-  <script src="game.js" onerror="var f=document.getElementById('gameFallback');if(f)f.style.display='flex';"></script>
+  <script src="songs.js"></script>
+  <script src="midi-songs.js"></script>
+  <script src="music.js"></script>
+  <script src="achievements.js"></script>
+  <script src="jukebox.js"></script>
+  <script src="scores.js"></script>
+  <script src="headline-font.js"></script>
+  <script src="headline.js"></script>
+  <script src="game.js"onerror="var f=document.getElementById('gameFallback');if(f)f.style.display='flex';"></script>
 </body>
 </html>
